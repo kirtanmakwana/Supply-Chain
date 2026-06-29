@@ -43,3 +43,16 @@ A web application built using Django for managing and ordering authentic Indian 
    python manage.py migrate
    python manage.py runserver
    ```
+
+---
+
+## Screenshots
+
+### Home Page
+![Home Page](supplychain/screenshot/Screenshot%20from%202026-06-20%2017-48-22.png)
+
+### Product Detail Page
+![Product Detail Page](supplychain/screenshot/Screenshot%20from%202026-06-20%2017-48-33.png)
+
+### Contact Us Page
+![Contact Us Page](supplychain/screenshot/Screenshot%20from%202026-06-20%2017-51-41.png)
