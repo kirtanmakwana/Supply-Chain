@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}About Us - CrunchBites{% endblock %}
+
+{% block content %}
+<style>
+    .about-container {
+        padding: 40px 20px 80px;
+        max-width: 1000px;
+        margin: 0 auto;
+        text-align: center;
+    }
+    .about-card {
+        background: var(--surface);
+        padding: 40px;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        text-align: left;
+    }
+    .about-content-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+    }
+    .about-image {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 16px;
+    }
+    @media (min-width: 768px) {
+        .about-content-wrapper {
+            flex-direction: row;
+            align-items: center;
+        }
+        .about-image {
+            width: 50%;
+            height: 400px;
+        }
+        .about-text {
+            width: 50%;
+        }
+    }
+</style>
+
+<div class="container about-container">
+    <h1 style="font-size: 36px; font-weight: 800; color: var(--primary); margin-bottom: 24px;">About CrunchBites</h1>
+    
+    <div class="about-card">
+        <div class="about-content-wrapper">
+            <img src="https://images.unsplash.com/photo-1599599811452-2c67b9354e60?auto=format&fit=crop&q=80&w=800&h=400" alt="Snacks" class="about-image">
+            
+            <div class="about-text">
+                <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 16px;">Our Story</h2>
+                <p style="font-size: 16px; line-height: 1.8; color: var(--text-main); margin-bottom: 32px;">
+                    CrunchBites started with a simple idea: bringing the most delicious, authentic, and high-quality snacks directly to your doorstep. We know how much a good snack can turn your day around, which is why we meticulously source our products from the finest local makers.
+                </p>
+
+                <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 16px;">Our Promise</h2>
+                <p style="font-size: 16px; line-height: 1.8; color: var(--text-main);">
+                    Quality and freshness are our top priorities. Whether you are craving crispy khakhra, spicy gathiya, or sweet treats, we ensure every packet delivered is as fresh as if it was made today. Your satisfaction is our ultimate goal!
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

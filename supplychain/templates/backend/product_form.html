@@ -1,0 +1,126 @@
+{% extends 'backend/base.html' %}
+
+{% block title %}{{ title }} | Backend{% endblock %}
+{% block header %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-muted">Product Details</h5>
+                <a href="{% url 'backend_products' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                </a>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <h6 class="text-primary mb-3"><i class="bi bi-info-circle me-2"></i>Basic Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Product Name</label>
+                            {{ product_form.name }}
+                            {% if product_form.name.errors %}<div class="text-danger small mt-1">{{ product_form.name.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">URL Slug</label>
+                            {{ product_form.slug }}
+                            {% if product_form.slug.errors %}<div class="text-danger small mt-1">{{ product_form.slug.errors }}</div>{% endif %}
+                            <div class="form-text">e.g., masala-khakhra (must be unique)</div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Category</label>
+                            {{ product_form.category }}
+                            {% if product_form.category.errors %}<div class="text-danger small mt-1">{{ product_form.category.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Status</label>
+                            <div class="form-check form-switch mt-2">
+                                {{ product_form.is_active }}
+                                <label class="form-check-label" for="{{ product_form.is_active.id_for_label }}">Active / Visible in store</label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Description</label>
+                            {{ product_form.description }}
+                            {% if product_form.description.errors %}<div class="text-danger small mt-1">{{ product_form.description.errors }}</div>{% endif %}
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Product Image</label>
+                            {{ product_form.image }}
+                            {% if product_form.image.errors %}<div class="text-danger small mt-1">{{ product_form.image.errors }}</div>{% endif %}
+                            {% if product and product.image %}
+                                <div class="mt-2">
+                                    <img src="{{ product.image.url }}" alt="Current Image" style="height: 100px; border-radius: 8px;">
+                                    <span class="ms-2 text-muted small">Current Image</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4 text-muted">
+                    
+                    <h6 class="text-primary mb-3"><i class="bi bi-tags me-2"></i>Pricing & Variant (Default)</h6>
+                    <p class="text-muted small mb-3">Define the primary size and pricing for this product. Additional variants can be managed directly via the admin panel if needed.</p>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Price (₹)</label>
+                            {{ variant_form.price }}
+                            {% if variant_form.price.errors %}<div class="text-danger small mt-1">{{ variant_form.price.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Weight/Size</label>
+                            {{ variant_form.weight }}
+                            <div class="form-text">e.g., 500g, 1kg</div>
+                            {% if variant_form.weight.errors %}<div class="text-danger small mt-1">{{ variant_form.weight.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Stock Quantity</label>
+                            {{ variant_form.stock }}
+                            {% if variant_form.stock.errors %}<div class="text-danger small mt-1">{{ variant_form.stock.errors }}</div>{% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Flavor (Optional)</label>
+                            {{ variant_form.flavor }}
+                            {% if variant_form.flavor.errors %}<div class="text-danger small mt-1">{{ variant_form.flavor.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Packaging (Optional)</label>
+                            {{ variant_form.packaging }}
+                            {% if variant_form.packaging.errors %}<div class="text-danger small mt-1">{{ variant_form.packaging.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn btn-primary btn-lg">Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-generate slug from name
+    document.addEventListener('DOMContentLoaded', function() {
+        const nameInput = document.getElementById('{{ product_form.name.id_for_label }}');
+        const slugInput = document.getElementById('{{ product_form.slug.id_for_label }}');
+        
+        if (nameInput && slugInput && !slugInput.value) {
+            nameInput.addEventListener('input', function() {
+                let slug = this.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+                slugInput.value = slug;
+            });
+        }
+    });
+</script>
+{% endblock %}

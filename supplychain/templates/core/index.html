@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}SwiggStore{% endblock %}
+
+{% block content %}
+<style>
+    @media (min-width: 768px) {
+        .horizontal-scroll {
+            justify-content: center;
+            gap: 24px;
+        }
+        .circle-category {
+            flex-direction: row;
+            background: white;
+            padding: 8px 24px 8px 8px;
+            border-radius: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            align-items: center;
+            gap: 12px;
+            width: auto;
+        }
+        .circle-category span {
+            margin-top: 0 !important;
+            font-size: 16px;
+            writing-mode: horizontal-tb;
+            transform: none;
+            letter-spacing: normal;
+        }
+        .circle-img-wrapper {
+            margin-bottom: 0 !important;
+            width: 44px;
+            height: 44px;
+        }
+    }
+</style>
+
+<div class="container" style="padding-top: 16px;">
+    
+    <!-- Automatic Image Slider -->
+    <section class="scroll-section">
+        <div class="slider-container" id="main-slider">
+            <div class="slider-track" id="slider-track">
+                <div class="slider-slide"><img src="{% static 'img/g1.png' %}" alt="Gathiya Offer" onerror="this.src='https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80'"></div>
+                <div class="slider-slide"><img src="{% static 'img/c1.jpg' %}" alt="Chakri Offer" onerror="this.src='https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80'"></div>
+                <div class="slider-slide"><img src="{% static 'img/k1.png' %}" alt="Khakhra Offer" onerror="this.src='https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80'"></div>
+            </div>
+            <div class="slider-dots" id="slider-dots">
+                <div class="slider-dot active"></div>
+                <div class="slider-dot"></div>
+                <div class="slider-dot"></div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Main Content -->
+    {% if search_query %}
+    <div style="margin-top: 16px; margin-bottom: 16px;">
+        <h2 id="dynamic-section-title" style="font-size: 20px; font-weight: 800; margin-bottom: 16px;">Search Results for "{{ search_query }}"</h2>
+        <div class="product-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+            {% for product in products %}
+            <a href="{% url 'product_detail' product.slug %}" class="product-item all-product-item" data-category="{{ product.category.name|lower }}">
+                <div class="product-info-col">
+                    <div class="product-title">{{ product.name }}</div>
+                    <div class="product-desc">{{ product.description }}</div>
+                    <div class="product-calories">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="#ff9800" stroke="none"><path d="M12 2C12 2 16 7.5 16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 7.5 12 2 12 2Z"></path><path d="M12 22C16.4183 22 20 18.4183 20 14C20 11.5 18 9.5 18 9.5C18 9.5 19 11.5 19 13.5C19 17.0899 15.866 20 12 20C8.13401 20 5 17.0899 5 13.5C5 11.5 6 9.5 6 9.5C6 9.5 4 11.5 4 14C4 18.4183 7.58172 22 12 22Z"></path></svg>
+                        350 Calories
+                    </div>
+                    <div class="product-price">
+                        {% if product.variants.first %}
+                            ₹{{ product.variants.first.price }}
+                        {% else %}
+                            Out
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="product-img-col">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                    <img src="{% static 'img/product-placeholder.jpg' %}" alt="{{ product.name }}">
+                    {% endif %}
+                    {% if product.variants.first %}
+                        <button class="add-btn" onclick="event.preventDefault(); event.stopPropagation(); addToCart({{ product.variants.first.id }}, this);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        </button>
+                    {% endif %}
+                </div>
+            </a>
+            {% empty %}
+            <p style="color: var(--text-muted); text-align: center; padding: 40px 0;">No snacks found matching your search.</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <!-- Horizontal Scroll Categories -->
+    <section class="scroll-section">
+        <h2 style="font-size: 18px; font-weight: 800; margin-bottom: 16px;">What's on your mind?</h2>
+        <div class="horizontal-scroll" id="category-scroll">
+            <div onclick="filterCategory('popular', this)" class="circle-category active">
+                <div class="circle-img-wrapper" style="background: #ffebee;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f44336" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                </div>
+                <span>Popular</span>
+            </div>
+            <div onclick="filterCategory('all', this)" class="circle-category">
+                <div class="circle-img-wrapper" style="background: #e3f2fd;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2196f3" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                </div>
+                <span>All</span>
+            </div>
+            {% for category in categories %}
+            <div onclick="filterCategory('{{ category.name|lower }}', this)" class="circle-category">
+                <div class="circle-img-wrapper" style="background: #e8f5e9;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+                </div>
+                <span>{{ category.name }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Most Popular Products Section -->
+    <section class="scroll-section" id="popular-section" {% if search_query %}style="display: none;"{% endif %}>
+        <div class="section-title">Popular <span style="float:right; font-size: 14px; font-weight: 500; color: var(--text-muted); cursor:pointer;">See all</span></div>
+        <div class="product-list">
+            {% for product in popular_products %}
+            <a href="{% url 'product_detail' product.slug %}" class="product-item">
+                <div class="product-info-col">
+                    <div class="product-title">{{ product.name }}</div>
+                    <div class="product-desc">{{ product.description }}</div>
+                    <div class="product-calories">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="#ff9800" stroke="none"><path d="M12 2C12 2 16 7.5 16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 7.5 12 2 12 2Z"></path><path d="M12 22C16.4183 22 20 18.4183 20 14C20 11.5 18 9.5 18 9.5C18 9.5 19 11.5 19 13.5C19 17.0899 15.866 20 12 20C8.13401 20 5 17.0899 5 13.5C5 11.5 6 9.5 6 9.5C6 9.5 4 11.5 4 14C4 18.4183 7.58172 22 12 22Z"></path></svg>
+                        350 Calories
+                    </div>
+                    <div class="product-price">
+                        {% if product.variants.first %}
+                            ₹{{ product.variants.first.price }}
+                        {% else %}
+                            Out
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="product-img-col">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                    <img src="{% static 'img/product-placeholder.jpg' %}" alt="{{ product.name }}">
+                    {% endif %}
+                    {% if product.variants.first %}
+                        <button class="add-btn" onclick="event.preventDefault(); event.stopPropagation(); addToCart({{ product.variants.first.id }}, this);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        </button>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- All Products List (Hidden by Default) -->
+    <section class="scroll-section" id="all-products-section" style="display: none;">
+        <div class="section-title" id="dynamic-section-title" style="font-size: 20px; font-weight: 800; margin-bottom: 16px;">All Snacks</div>
+        <div class="product-list" id="product-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+            {% for product in products %}
+            <a href="{% url 'product_detail' product.slug %}" class="product-item all-product-item" data-category="{{ product.category.name|lower }}">
+                <div class="product-info-col">
+                    <div class="product-title">{{ product.name }}</div>
+                    <div class="product-desc">{{ product.description }}</div>
+                    <div class="product-calories">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="#ff9800" stroke="none"><path d="M12 2C12 2 16 7.5 16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 7.5 12 2 12 2Z"></path><path d="M12 22C16.4183 22 20 18.4183 20 14C20 11.5 18 9.5 18 9.5C18 9.5 19 11.5 19 13.5C19 17.0899 15.866 20 12 20C8.13401 20 5 17.0899 5 13.5C5 11.5 6 9.5 6 9.5C6 9.5 4 11.5 4 14C4 18.4183 7.58172 22 12 22Z"></path></svg>
+                        350 Calories
+                    </div>
+                    <div class="product-price">
+                        {% if product.variants.first %}
+                            ₹{{ product.variants.first.price }}
+                        {% else %}
+                            Out
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="product-img-col">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                    <img src="{% static 'img/product-placeholder.jpg' %}" alt="{{ product.name }}">
+                    {% endif %}
+                    {% if product.variants.first %}
+                        <button class="add-btn" onclick="event.preventDefault(); event.stopPropagation(); addToCart({{ product.variants.first.id }}, this);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        </button>
+                    {% endif %}
+                </div>
+            </a>
+            {% empty %}
+            <p style="text-align: center; padding: 40px 0;">No snacks available.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+<!-- Floating Cart Banner -->
+<div class="floating-cart" id="floating-cart" style="display: none;">
+    <span id="cart-summary">1 ITEM | ₹0</span>
+    <a href="{% url 'cart_view' %}" style="display: flex; align-items: center; gap: 8px; color: white; text-decoration: none; font-weight: 700;">View Cart 
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+</div>
+
+<script>
+    // Include CSRF Token
+    const csrfToken = '{{ csrf_token }}';
+
+    function renderQtyControl(variantId, container, quantity) {
+        if (quantity === 0) {
+            container.outerHTML = `<button class="add-btn" onclick="event.preventDefault(); event.stopPropagation(); addToCart(${variantId}, this);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>`;
+        } else {
+            container.outerHTML = `<div class="qty-control" style="position: absolute; bottom: -15px; right: 20px; background:var(--success); border-color:var(--success); color:white; display:flex; justify-content:space-between; align-items:center; padding:0 8px; width: 80px; height: 40px; border-radius: 20px; box-shadow: 0 4px 10px rgba(39, 111, 80, 0.4); z-index: 2;">
+                <div onclick="event.preventDefault(); event.stopPropagation(); decrementFromCart(${variantId}, this.parentElement);" style="cursor:pointer; font-size:18px; font-weight:bold; padding:4px 8px;">-</div>
+                <span style="font-weight:bold; font-size:14px;">${quantity}</span>
+                <div onclick="event.preventDefault(); event.stopPropagation(); addToCart(${variantId}, this.parentElement);" style="cursor:pointer; font-size:18px; font-weight:bold; padding:4px 8px;">+</div>
+            </div>`;
+        }
+    }
+
+    function addToCart(variantId, btnElement) {
+        // Extract current quantity before replacing innerHTML
+        let currentQty = 1;
+        const span = btnElement.querySelector('span');
+        if (span) {
+            currentQty = parseInt(span.innerText) + 1;
+        }
+
+        // Optimistic UI loading state
+        const originalHtml = btnElement.innerHTML;
+        btnElement.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin" style="margin:auto;"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>';
+        
+        fetch(`/cart/add/${variantId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                renderQtyControl(variantId, btnElement, currentQty);
+                updateFloatingCart(data);
+            }
+        })
+        .catch(error => {
+            console.error("Error adding to cart:", error);
+            btnElement.innerHTML = originalHtml;
+        });
+    }
+
+    function decrementFromCart(variantId, containerElement) {
+        const span = containerElement.querySelector('span');
+        let currentQty = parseInt(span.innerText);
+        
+        containerElement.style.opacity = '0.7';
+        
+        fetch(`/cart/decrement/${variantId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                renderQtyControl(variantId, containerElement, data.new_quantity);
+                updateFloatingCart(data);
+            }
+        })
+        .catch(error => {
+            console.error("Error decrementing cart:", error);
+            containerElement.style.opacity = '1';
+        });
+    }
+
+    function updateFloatingCart(data) {
+        const cartBanner = document.getElementById('floating-cart');
+        const cartSummary = document.getElementById('cart-summary');
+        
+        if (data.total_items > 0) {
+            cartSummary.innerText = `${data.total_items} ITEM${data.total_items > 1 ? 'S' : ''} | ₹${data.total_price}`;
+            cartBanner.style.display = 'flex';
+            cartBanner.style.animation = 'slideUp 0.3s ease forwards';
+        } else {
+            cartBanner.style.display = 'none';
+        }
+    }
+
+    // Existing JS
+    document.addEventListener("DOMContentLoaded", () => {
+        const fallbacks = document.querySelectorAll('.fallback-img');
+        fallbacks.forEach(img => {
+            if(!img.complete || img.naturalWidth === 0) {
+                // Default to Indian food/snacks placeholder
+                img.src = "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80";
+            }
+        });
+    });
+
+    // Category Filtering
+    function filterCategory(slug, element) {
+        // Handle Active Class
+        if (element) {
+            document.querySelectorAll('.circle-category').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+        }
+        
+        const popularSection = document.getElementById('popular-section');
+        const allSection = document.getElementById('all-products-section');
+        const sectionTitle = document.getElementById('dynamic-section-title');
+        const items = document.querySelectorAll('.all-product-item');
+        
+        if (slug === 'popular') {
+            popularSection.style.display = 'block';
+            allSection.style.display = 'none';
+            return;
+        }
+
+        // Hide popular, show all section
+        popularSection.style.display = 'none';
+        allSection.style.display = 'block';
+
+        if (slug === 'all') {
+            sectionTitle.innerText = "All Snacks";
+            items.forEach(item => item.style.display = 'flex');
+        } else {
+            // Get category name for title (capitalize first letter)
+            sectionTitle.innerText = slug.charAt(0).toUpperCase() + slug.slice(1) + " Snacks";
+            items.forEach(item => {
+                if (item.getAttribute('data-category') === slug) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Scroll to the products to show the user the filter worked
+        allSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Automatic Image Slider Logic
+    const track = document.getElementById('slider-track');
+    const dots = document.querySelectorAll('.slider-dot');
+    let currentSlide = 0;
+    const totalSlides = dots.length;
+
+    function goToSlide(index) {
+        currentSlide = index;
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+        
+        dots.forEach(dot => dot.classList.remove('active'));
+        dots[currentSlide].classList.add('active');
+    }
+
+    function nextSlide() {
+        currentSlide = (currentSlide + 1) % totalSlides;
+        goToSlide(currentSlide);
+    }
+
+    // Slide every 3 seconds
+    setInterval(nextSlide, 3000);
+</script>
+{% endblock %}

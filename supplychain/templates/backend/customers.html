@@ -1,0 +1,66 @@
+{% extends 'backend/base.html' %}
+
+{% block title %}Manage Customers{% endblock %}
+{% block header %}Manage Customers{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle" id="customersTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Name</th>
+                        <th>Joined Date</th>
+                        <th>Mobile</th>
+                        <th>Contact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for customer in customers %}
+                    <tr>
+                        <td>{{ customer.username }}</td>
+                        <td>{{ customer.email }}</td>
+                        <td>{{ customer.first_name }} {{ customer.last_name }}</td>
+                        <td>{{ customer.date_joined|date:"M d, Y" }}</td>
+                        <td>
+                            {% if customer.profile and customer.profile.mobile_number %}
+                                {{ customer.profile.mobile_number }}
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if customer.email %}
+                            <a href="mailto:{{ customer.email }}" class="btn btn-sm btn-outline-danger me-1" title="Email">
+                                <i class="bi bi-envelope"></i>
+                            </a>
+                            {% endif %}
+                            
+                            {% if customer.profile and customer.profile.mobile_number %}
+                            <a href="https://wa.me/{{ customer.profile.mobile_number|urlencode }}" target="_blank" class="btn btn-sm btn-outline-success" title="WhatsApp">
+                                <i class="bi bi-whatsapp"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        $('#customersTable').DataTable({
+            "order": [[ 3, "desc" ]],
+            "pageLength": 25
+        });
+    });
+</script>
+{% endblock %}

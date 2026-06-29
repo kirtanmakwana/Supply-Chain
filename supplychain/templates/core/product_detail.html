@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} - SwiggStore{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 20px;">
+    
+    <!-- Back Button -->
+    <a href="javascript:history.back()" style="display: inline-flex; align-items: center; gap: 8px; color: var(--text-main); font-weight: 700; text-decoration: none; margin-bottom: 24px; font-size: 15px; transition: color 0.2s;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        Back to Menu
+    </a>
+
+    <div style="display: flex; flex-direction: column; align-items: center; max-width: 500px; margin: 0 auto; padding-top: 20px;">
+        <!-- Product Image -->
+        <div style="width: 250px; height: 250px; border-radius: 50%; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.15); margin-bottom: 32px;">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+            {% else %}
+            <img src="{% static 'img/product-placeholder.jpg' %}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;" id="detail-img">
+            {% endif %}
+        </div>
+        
+        <!-- Quantity Selector -->
+        <div style="display: inline-flex; align-items: center; justify-content: space-between; width: 120px; background: var(--primary); color: white; border-radius: 30px; padding: 8px 16px; margin-bottom: 24px;">
+            <span id="qty-minus" style="font-size: 20px; cursor: pointer; font-weight: bold; user-select: none;">-</span>
+            <span id="qty-value" style="font-size: 18px; font-weight: 600; user-select: none;">1</span>
+            <span id="qty-plus" style="font-size: 20px; cursor: pointer; font-weight: bold; user-select: none;">+</span>
+        </div>
+
+        <!-- Product Title & Price -->
+        <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 8px; text-align: center;">{{ product.name }}</h1>
+        <div id="price-display" style="font-size: 24px; font-weight: 800; color: var(--price-color); margin-bottom: 24px;">
+            ₹{{ variants.first.price|default:"0.00" }}
+        </div>
+        
+        <!-- Ingredients / Variants Scroll -->
+        <div style="width: 100%; margin-bottom: 24px; text-align: center;">
+            <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 12px; color: var(--text-main);">Options / Flavors</h3>
+            <div class="horizontal-scroll" style="gap: 12px; padding-bottom: 12px; justify-content: center;">
+                {% for variant in variants %}
+                <label class="variant-option" style="cursor: pointer; min-width: 100px;">
+                    <input type="radio" name="variant" value="{{ variant.id }}" data-price="{{ variant.price }}" {% if forloop.first %}checked{% endif %} style="display: none;">
+                    <div style="border: 2px solid var(--border); padding: 12px 16px; border-radius: 40px; text-align: center; transition: var(--transition); background: var(--surface);" class="variant-box">
+                        <div style="font-size: 13px; font-weight: 600; color: var(--text-main);">
+                            {% if variant.flavor %}{{ variant.flavor }}{% else %}{{ variant.weight }}{% endif %}
+                        </div>
+                    </div>
+                </label>
+                {% empty %}
+                <p>No options available.</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <p style="color: var(--text-muted); font-size: 14px; text-align: center; margin-bottom: 40px;">{{ product.description }}</p>
+
+        {% if variants %}
+        <button id="add-to-cart-btn" class="btn" style="width: 100%; padding: 20px; font-size: 16px; font-weight: 700; background: var(--primary); color: white; border: none; border-radius: var(--radius); box-shadow: 0 10px 25px rgba(39, 111, 80, 0.4); transition: transform 0.2s, box-shadow 0.2s; text-transform: uppercase; letter-spacing: 1px;">
+            ADD TO CART
+        </button>
+        {% else %}
+        <button class="btn" disabled style="width: 100%; padding: 20px; font-size: 16px; font-weight: 700; background: var(--border); color: var(--text-muted); border-radius: var(--radius); text-transform: uppercase;">
+            Unavailable
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Product Reviews Section -->
+    <div style="margin-top: 60px; max-width: 600px; margin-left: auto; margin-right: auto;">
+        <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 24px; border-bottom: 2px solid var(--border); padding-bottom: 8px;">Customer Reviews</h2>
+        
+        <!-- Add Review Form -->
+        {% if user.is_authenticated %}
+        <div style="background: var(--surface); padding: 24px; border-radius: 16px; margin-bottom: 32px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+            <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 16px;">Write a Review</h3>
+            <form method="POST" action="{% url 'add_review' product.slug %}">
+                {% csrf_token %}
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px;">Rating</label>
+                    <select name="rating" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); font-family: inherit; font-size: 14px;">
+                        <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                        <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                        <option value="3">⭐⭐⭐ (3/5)</option>
+                        <option value="2">⭐⭐ (2/5)</option>
+                        <option value="1">⭐ (1/5)</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px;">Your Review</label>
+                    <textarea name="comment" rows="3" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); font-family: inherit; font-size: 14px; resize: vertical;" placeholder="What did you think about this snack?"></textarea>
+                </div>
+                <button type="submit" class="btn" style="background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: transform 0.2s;">Submit Review</button>
+            </form>
+        </div>
+        {% else %}
+        <div style="background: var(--surface); padding: 24px; border-radius: 16px; margin-bottom: 32px; text-align: center;">
+            <p style="margin-bottom: 12px; color: var(--text-muted);">Please log in to write a review.</p>
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn" style="display: inline-block; background: var(--primary); color: white; padding: 8px 16px; border-radius: 8px; font-weight: 600; text-decoration: none;">Login</a>
+        </div>
+        {% endif %}
+
+        <!-- Reviews List -->
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+            {% for review in product.reviews.all %}
+            <div style="background: var(--surface); padding: 20px; border-radius: 12px; border: 1px solid var(--border);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--bg-color);">
+                            {% if review.user.profile.profile_image %}
+                            <img src="{{ review.user.profile.profile_image.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ review.user.username }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 15px; color: var(--text-main);">{{ review.user.get_full_name|default:review.user.username }}</div>
+                            <div style="font-size: 12px; color: var(--text-muted);">{{ review.created_at|date:"M d, Y" }}</div>
+                        </div>
+                    </div>
+                    <div style="color: #FFD700; font-size: 14px; letter-spacing: 2px;">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% if review.comment %}
+                <p style="color: var(--text-main); font-size: 14px; line-height: 1.5; margin: 0;">{{ review.comment }}</p>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div style="text-align: center; padding: 40px 0; color: var(--text-muted);">
+                <p>No reviews yet. Be the first to review this delicious snack!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recommendations Section -->
+    {% if recommendations %}
+    <div style="margin-top: 60px;">
+        <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 24px;">Choose Your Menu & Order Directly</h2>
+        <div class="product-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+            {% for rec in recommendations %}
+            <a href="{% url 'product_detail' rec.slug %}" class="product-item" style="border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; background: var(--surface);">
+                <div class="product-info-col">
+                    <div class="product-title">{{ rec.name }}</div>
+                    <div class="product-price">₹{{ rec.variants.first.price|default:"--" }}</div>
+                </div>
+                <div class="product-img-col">
+                    {% if rec.image %}
+                    <img src="{{ rec.image.url }}" alt="{{ rec.name }}">
+                    {% else %}
+                    <img src="{% static 'img/product-placeholder.jpg' %}" alt="{{ rec.name }}" class="rec-img">
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+    input[type="radio"]:checked + .variant-box {
+        border-color: var(--primary);
+        background-color: rgba(252, 128, 25, 0.05);
+    }
+    #add-to-cart-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(39, 174, 96, 0.5);
+    }
+    #add-to-cart-btn:active {
+        transform: translateY(0);
+    }
+</style>
+
+<script>
+    const csrfToken = '{{ csrf_token }}';
+
+    document.addEventListener("DOMContentLoaded", () => {
+        // Fallback images
+        const detailImg = document.getElementById('detail-img');
+        if(detailImg && (!detailImg.complete || detailImg.naturalWidth === 0)) {
+            detailImg.src = "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80";
+        }
+
+        const recImgs = document.querySelectorAll('.rec-img');
+        recImgs.forEach(img => {
+            if(!img.complete || img.naturalWidth === 0) {
+                img.src = "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80";
+            }
+        });
+
+        // Price update logic
+        const radios = document.querySelectorAll('input[name="variant"]');
+        const priceDisplay = document.getElementById('price-display');
+        
+        radios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if(e.target.checked) {
+                    priceDisplay.textContent = '₹' + e.target.dataset.price;
+                }
+            });
+        });
+
+        // Quantity counter logic
+        let quantity = 1;
+        const qtyValue = document.getElementById('qty-value');
+        const qtyMinus = document.getElementById('qty-minus');
+        const qtyPlus = document.getElementById('qty-plus');
+
+        if (qtyMinus && qtyPlus) {
+            qtyMinus.addEventListener('click', () => {
+                if (quantity > 1) {
+                    quantity--;
+                    qtyValue.textContent = quantity;
+                }
+            });
+
+            qtyPlus.addEventListener('click', () => {
+                quantity++;
+                qtyValue.textContent = quantity;
+            });
+        }
+
+        // Add to Cart Logic
+        const addBtn = document.getElementById('add-to-cart-btn');
+        if(addBtn) {
+            addBtn.addEventListener('click', () => {
+                const selectedRadio = document.querySelector('input[name="variant"]:checked');
+                if(!selectedRadio) return;
+                
+                const variantId = selectedRadio.value;
+                const originalContent = addBtn.innerHTML;
+                addBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg> Redirecting...';
+
+                fetch(`/cart/add/${variantId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ quantity: quantity })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // Go directly to checkout
+                        window.location.href = '/checkout/';
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    addBtn.innerHTML = originalContent;
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

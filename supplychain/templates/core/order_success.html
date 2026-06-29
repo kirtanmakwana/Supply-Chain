@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Order Received - CrunchBites{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 60px; padding-bottom: 80px; text-align: center;">
+    
+    <div style="background: var(--surface); padding: 40px; border-radius: var(--radius); box-shadow: var(--shadow-sm); max-width: 500px; margin: 0 auto;">
+        
+        <div style="width: 80px; height: 80px; background: rgba(39, 174, 96, 0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 24px;">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        
+        <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 16px;">Order Received!</h2>
+        
+        <p style="color: var(--text-muted); font-size: 16px; margin-bottom: 32px; line-height: 1.6;">
+            Thank you for ordering from CrunchBites! We have received your payment details (UTR). Our team will verify the payment shortly and dispatch your yummy snacks!
+        </p>
+        
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <a href="{% url 'index' %}" class="btn" style="padding: 16px; font-weight: 700; font-size: 16px; background: var(--primary); color: white; text-decoration: none; border-radius: var(--radius); text-transform: uppercase; box-shadow: 0 10px 25px rgba(39, 111, 80, 0.4);">Return to Menu</a>
+        </div>
+        
+    </div>
+
+</div>
+{% endblock %}

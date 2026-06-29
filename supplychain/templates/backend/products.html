@@ -1,0 +1,113 @@
+{% extends 'backend/base.html' %}
+
+{% block title %}Manage Products | Backend{% endblock %}
+{% block header %}Manage Products{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 text-muted">All Products</h5>
+        <a href="{% url 'backend_product_add' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Add New Product
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="productsTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px;">
+                            {% else %}
+                            <div style="width: 40px; height: 40px; background: #eee; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-image text-muted"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ product.name }}</strong>
+                            <div class="text-muted" style="font-size: 12px;">{{ product.slug }}</div>
+                        </td>
+                        <td>{{ product.category.name }}</td>
+                        <td>
+                            {% if product.variants.exists %}
+                            ₹{{ product.variants.first.price }}
+                            {% else %}
+                            --
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.variants.exists %}
+                            {{ product.variants.first.stock }}
+                            {% else %}
+                            0
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.is_active %}
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 rounded-pill">Available</span>
+                            {% else %}
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-2 py-1 rounded-pill">Hidden / Out of Stock</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'backend_product_edit' product.id %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="POST" action="{% url 'backend_product_toggle' product.id %}" class="m-0">
+                                    {% csrf_token %}
+                                    {% if product.is_active %}
+                                    <button type="submit" class="btn btn-sm btn-outline-warning" title="Mark Out of Stock">
+                                        <i class="bi bi-eye-slash"></i>
+                                    </button>
+                                    {% else %}
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Mark Available">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    {% endif %}
+                                </form>
+                                <a href="{% url 'product_detail' product.slug %}" target="_blank" class="btn btn-sm btn-outline-secondary" title="View on site">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No products found. Add your first product!</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        $('#productsTable').DataTable({
+            "order": [[1, "asc"]],
+            "columnDefs": [
+                { "orderable": false, "targets": [0, 6] }
+            ],
+            "pageLength": 10
+        });
+    });
+</script>
+{% endblock %}
